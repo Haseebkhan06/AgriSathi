@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Weather Report</title>
+    <style>
+        body { background: #f1f8e9; font-family: Arial; }
+        .card {
+            background: white; width: 40%; padding: 20px;
+            margin: auto; margin-top: 90px; border-radius: 10px;
+            box-shadow: 0 0 8px #c8e6c9;
+        }
+        h2 { color: #1b5e20; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>🌦 Weather Information</h2>
+    <p><b>Temperature:</b> {{ weather.temperature }} °C</p>
+    <p><b>Humidity:</b> {{ weather.humidity }} %</p>
+    <p><b>Precipitation:</b> {{ weather.precipitation }} mm</p>
+</div>
+
+</body>
+</html>

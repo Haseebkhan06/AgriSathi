@@ -1,0 +1,326 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sign Up — AgriSathi</title>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-overlay"></div>
+    <div class="login-container">
+      <div class="welcome-panel">
+        <h1 class="welcome-title">Join AgriSathi</h1>
+        <p class="welcome-desc">Create your account to access smart agriculture tools, real-time weather data, GIS mapping, and expert recommendations for your farm.</p>
+        <div class="socials">
+          <a href="#" aria-label="facebook">&#x25CF;</a>
+          <a href="#" aria-label="twitter">&#x25CF;</a>
+          <a href="#" aria-label="instagram">&#x25CF;</a>
+        </div>
+      </div>
+
+      <div class="signin-panel">
+        <div class="signin-card">
+          <h2 class="signin-heading">Create Account</h2>
+          <form method="post" action="" class="signin-form" novalidate>
+            {% csrf_token %}
+            {% if error %}
+              <div class="form-error">{{ error }}</div>
+            {% endif %}
+            <label class="field">
+              <span class="label-text">Email Address</span>
+              <input id="email-input" type="email" name="email" required placeholder="your.email@example.com">
+            </label>
+            <label class="field">
+              <span class="label-text">Password</span>
+              <input id="password-input" type="password" name="password" required placeholder="At least 6 characters">
+            </label>
+            <label class="field">
+              <span class="label-text">Confirm Password</span>
+              <input id="password-confirm-input" type="password" name="password_confirm" required placeholder="Re-enter password">
+            </label>
+            <button id="signup-btn" type="submit" class="btn-primary" disabled>
+              <span class="btn-icon" aria-hidden="true"></span>
+              <span class="btn-text">Create Account</span>
+            </button>
+            <p class="tos">By creating an account you agree to <a href="#" onclick="showTerms(); return false;">Terms of Service</a> | <a href="#" onclick="showPrivacy(); return false;">Privacy Policy</a></p>
+            <p class="signup-link">Already have an account? <a href="{% url 'login_request' %}">Log in here</a></p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy Modal -->
+  <div id="privacyModal" class="policy-modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closePrivacy()">&times;</span>
+      <h2>Privacy Policy</h2>
+      <div class="modal-body">
+        <p>Your privacy is important to us. It is AgriSathi's policy to respect your privacy and comply with applicable laws and regulations regarding any personal user, e</p>
+        
+        <div class="policy-section">
+          <h3>Information We Collect</h3>
+          <p>Personal information uses personal information and use purpose. A particular purpose of the iniccation collects, and often uses forms. For examples, when you visit our web or fill out forms, or contact us. directly.</p>
+        </div>
+
+        <div class="policy-section">
+          <h3>How We Use Your Information</h3>
+          <p>We use the following goling to:</p>
+          <ul>
+            <li>provide, operating, and maintain, website</li>
+            <li>improve the Wrebsite</li>
+            <li>understand and analy*ze usur website usage</li>
+            <li>develop new services, features, and functionality</li>
+          </ul>
+        </div>
+
+        <div class="policy-section">
+          <h3>Data Security</h3>
+          <p>We protect your attention alvusise to ensure protected irmeasures to guarditend users' secure risht. No method of electronic transm-ission or storage method is 100% secure.</p>
+        </div>
+
+        <div class="policy-section">
+          <h3>Your Rights</h3>
+          <ul>
+            <li>access, correct, owuegulster, or delete of personal information</li>
+            <li>object to the processing ounder certain circumstances</li>
+            <li>export to other personal information</li>
+          </ul>
+        </div>
+
+        <p style="margin-top: 20px;">If you have any questions about this Privacy Policy, please contact us.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Terms of Service Modal -->
+  <div id="termsModal" class="policy-modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="closeTerms()">&times;</span>
+      <h2>Terms of Service</h2>
+      <div class="modal-body">
+        <div class="policy-section">
+          <h3>Welcome to AgriSathi!</h3>
+          <p>These terms and conditions outline the rules and regulations for the use of AgriSathi's Website.</p>
+        </div>
+
+        <div class="policy-section">
+          <h3>Acceptance of Terms</h3>
+          <p>By accessing and using our website, you accept and agree to be bound by these terms. If you do not agree with any part of these terms, you may not use our website.</p>
+        </div>
+
+        <div class="policy-section">
+          <h3>Use License</h3>
+          <p>Permission is granted to temporarily download one copy of the materials on our website for personal, non-commercial transitory viewing only.</p>
+          <ol>
+            <li>modify or copy the materials;</li>
+            <li>use the materials for any commercial purpose;</li>
+            <li>remove any copyright or other proprietary notations from the materials</li>
+          </ol>
+        </div>
+
+        <div class="policy-section">
+          <h3>Limitations of Liability</h3>
+          <p>In no event shall AgriSathi or its suppliers be liable for any damages arising out of the use or mability to use the materials on our website.</p>
+        </div>
+
+        <p style="margin-top: 20px;">If you have any questions about these Terms, please contact us.</p>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .policy-modal {
+      display: none;
+      position: fixed;
+      z-index: 10000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.6);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-content {
+      background-color: #fefefe;
+      margin: 5% auto;
+      padding: 0;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 800px;
+      max-height: 85vh;
+      overflow: hidden;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        transform: translateY(-50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal-content h2 {
+      margin: 0;
+      padding: 25px 30px;
+      background: linear-gradient(135deg, #2c8c34, #3fa547);
+      color: white;
+      font-size: 28px;
+      border-radius: 12px 12px 0 0;
+    }
+
+    .modal-body {
+      padding: 30px;
+      overflow-y: auto;
+      max-height: calc(85vh - 100px);
+      line-height: 1.7;
+      color: #333;
+    }
+
+    .policy-section {
+      margin-bottom: 25px;
+    }
+
+    .policy-section h3 {
+      color: #2c8c34;
+      font-size: 20px;
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    .policy-section p {
+      margin-bottom: 10px;
+      color: #555;
+    }
+
+    .policy-section ul, .policy-section ol {
+      margin: 10px 0;
+      padding-left: 25px;
+      color: #555;
+    }
+
+    .policy-section li {
+      margin-bottom: 8px;
+    }
+
+    .close-modal {
+      position: absolute;
+      right: 20px;
+      top: 20px;
+      color: white;
+      font-size: 35px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .close-modal:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: rotate(90deg);
+    }
+
+    @media (max-width: 768px) {
+      .modal-content {
+        width: 95%;
+        margin: 10% auto;
+        max-height: 80vh;
+      }
+
+      .modal-content h2 {
+        font-size: 22px;
+        padding: 20px;
+      }
+
+      .modal-body {
+        padding: 20px;
+        max-height: calc(80vh - 80px);
+      }
+    }
+  </style>
+
+  <script>
+    (function(){
+      var email = document.getElementById('email-input');
+      var password = document.getElementById('password-input');
+      var passwordConfirm = document.getElementById('password-confirm-input');
+      var signupBtn = document.getElementById('signup-btn');
+      
+      function update(){
+        var hasEmail = email && email.value && email.value.trim().length > 0 && email.value.includes('@');
+        var hasPassword = password && password.value && password.value.length >= 6;
+        var passwordsMatch = password && passwordConfirm && password.value === passwordConfirm.value && password.value.length > 0;
+        
+        if(hasEmail && hasPassword && passwordsMatch){
+          signupBtn.removeAttribute('disabled');
+          signupBtn.classList.add('active');
+        } else {
+          signupBtn.setAttribute('disabled','disabled');
+          signupBtn.classList.remove('active');
+        }
+      }
+      
+      if(email && password && passwordConfirm){
+        email.addEventListener('input', update);
+        password.addEventListener('input', update);
+        passwordConfirm.addEventListener('input', update);
+        // init
+        update();
+      }
+    })();
+
+    function showPrivacy() {
+      document.getElementById('privacyModal').style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePrivacy() {
+      document.getElementById('privacyModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    function showTerms() {
+      document.getElementById('termsModal').style.display = 'block';
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeTerms() {
+      document.getElementById('termsModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+      var privacyModal = document.getElementById('privacyModal');
+      var termsModal = document.getElementById('termsModal');
+      if (event.target == privacyModal) {
+        closePrivacy();
+      }
+      if (event.target == termsModal) {
+        closeTerms();
+      }
+    }
+  </script>
+</body>
+</html>

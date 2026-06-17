@@ -1,0 +1,1549 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriSathi – Your Guide to Modern Agriculture</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #ffffff;
+    color: #333;
+    line-height: 1.6;
+}
+
+/* Header/Navigation */
+header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(10px);
+    padding: 15px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 1000;
+    transition: background 0.3s;
+}
+
+.hero-slide {
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out;
+}
+
+.hero-slide.show {
+    opacity: 0.48;    /* visible */
+}
+
+header.scrolled {
+    background: rgba(34, 139, 34, 0.95);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.logo-icon {
+    width: 70px;
+    height: 70px;
+    background: transparent;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: transform 0.3s;
+}
+
+.logo-icon:hover {
+    transform: scale(1.05);
+}
+
+.logo-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 50%;
+    display: block;
+}
+
+.logo-text {
+    color: white;
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: opacity 0.3s;
+}
+
+nav a:hover {
+    opacity: 0.8;
+}
+
+.user-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.user-greeting {
+    color: rgba(255, 255, 255, 0.95);
+    font-size: 14px;
+    font-weight: 500;
+    padding: 6px 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+}
+
+.login-btn {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: opacity 0.3s;
+}
+
+.login-btn:hover {
+    opacity: 0.8;
+}
+
+.signup-btn {
+    background: white;
+    color: #228B22;
+    padding: 10px 20px;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    transition: all 0.2s;
+    border: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+.signup-btn:hover {
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #2F4F2F;
+    border-color: #FFD700;
+}
+
+/* Research Button Styles */
+.research-btn {
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    background: linear-gradient(90deg, #6b5df5 0%, #4ac8ff 100%);
+    color: white !important;
+    padding: 10px 22px !important;
+    border-radius: 999px;
+    font-weight: 700 !important;
+    margin-left: 10px;
+    transition: all 0.25s ease;
+    box-shadow: 0 8px 30px rgba(74,97,255,0.18);
+    border: none;
+    text-decoration: none !important;
+}
+
+.research-btn:hover{
+    transform: translateY(-3px);
+    box-shadow: 0 12px 36px rgba(74,97,255,0.26);
+}
+
+.research-icon{width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,0.14);display:inline-block;flex:0 0 18px}
+.research-text{display:inline-block}
+
+/* Hero Section */
+.hero-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 600px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.hero-slideshow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.hero-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    transition: opacity 1s ease-in-out, transform 1s ease-in-out;
+    transform: translateX(100%);
+    will-change: opacity, transform;
+}
+
+.hero-slide.active {
+    opacity: 0.48 !important;
+    transform: translateX(0) !important;
+    z-index: 1;
+}
+
+.hero-slide.prev {
+    transform: translateX(-100%);
+    z-index: 0;
+}
+
+.hero-slide.next {
+    transform: translateX(100%);
+    z-index: 0;
+}
+
+/* Fallback gradient background */
+.hero-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #228B22 0%, #32CD32 50%, #87CEEB 100%);
+    z-index: -1;
+}
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    z-index: 1;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    padding: 0 40px;
+    text-align: left;
+    color: white;
+}
+
+.new-features-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    backdrop-filter: blur(10px);
+}
+
+.hero-title {
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 1.2;
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero-subtitle {
+    font-size: 20px;
+    line-height: 1.6;
+    margin-bottom: 40px;
+    opacity: 0.95;
+    max-width: 600px;
+}
+
+.cta-buttons {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #2F4F2F;
+    padding: 16px 32px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #FFA500 0%, #FFD700 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.95);
+    color: #228B22;
+    padding: 16px 32px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    transition: all 0.3s;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+}
+
+.btn-secondary:hover {
+    background: white;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.3);
+}
+
+.plus-icon {
+    font-size: 20px;
+    font-weight: 300;
+}
+
+/* Main Content Section */
+.main-content {
+    padding: 80px 40px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.welcome-section {
+    text-align: center;
+    margin-bottom: 80px;
+    padding: 60px 40px;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.05) 0%, rgba(34, 139, 34, 0.05) 100%);
+    border-radius: 20px;
+    border: 2px solid rgba(255, 215, 0, 0.2);
+}
+
+.welcome-title {
+    font-size: 48px;
+    font-weight: 700;
+    color: #228B22;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.welcome-subtitle {
+    font-size: 24px;
+    color: #2F4F2F;
+    font-weight: 600;
+    margin-bottom: 30px;
+}
+
+.welcome-description {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #555;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    text-align: left;
+}
+
+.welcome-description p {
+    margin-bottom: 20px;
+}
+
+.features-intro {
+    text-align: center;
+    margin: 80px 0 50px;
+}
+
+.features-intro h3 {
+    font-size: 36px;
+    color: #228B22;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.features-intro p {
+    font-size: 18px;
+    color: #666;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.detailed-feature-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    padding: 40px;
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+    margin-bottom: 40px;
+    border-left: 8px solid #FFD700;
+    border-top: 3px solid rgba(34, 139, 34, 0.2);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.detailed-feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 5px;
+    background: linear-gradient(90deg, #FFD700, #228B22, #87CEEB);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.detailed-feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+}
+
+.detailed-feature-card:hover::before {
+    opacity: 1;
+}
+
+.detailed-feature-card h4 {
+    font-size: 28px;
+    color: #228B22;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.detailed-feature-card .feature-number {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #2F4F2F;
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(255, 215, 0, 0.3);
+}
+
+.detailed-feature-card .feature-source {
+    font-size: 14px;
+    color: #888;
+    font-style: italic;
+    margin-bottom: 20px;
+    padding: 8px 15px;
+    background: rgba(255, 215, 0, 0.1);
+    border-radius: 20px;
+    display: inline-block;
+}
+
+.detailed-feature-card .feature-content {
+    font-size: 16px;
+    line-height: 1.8;
+    color: #555;
+}
+
+.detailed-feature-card .feature-content strong {
+    color: #228B22;
+    font-weight: 600;
+}
+
+.detailed-feature-card ul {
+    margin: 20px 0;
+    padding-left: 25px;
+}
+
+.detailed-feature-card li {
+    margin-bottom: 12px;
+    color: #555;
+    line-height: 1.6;
+}
+
+.detailed-feature-card .feature-benefit {
+    margin-top: 20px;
+    padding: 15px;
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1) 0%, rgba(34, 139, 34, 0.1) 100%);
+    border-radius: 10px;
+    border-left: 4px solid #FFD700;
+    font-weight: 500;
+    color: #2F4F2F;
+}
+
+.closing-section {
+    text-align: center;
+    margin-top: 80px;
+    padding: 60px 40px;
+    background: linear-gradient(135deg, rgba(34, 139, 34, 0.1) 0%, rgba(255, 215, 0, 0.1) 100%);
+    border-radius: 20px;
+    border: 2px solid rgba(255, 215, 0, 0.3);
+}
+
+.closing-section h3 {
+    font-size: 42px;
+    color: #228B22;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.closing-section p {
+    font-size: 20px;
+    color: #2F4F2F;
+    font-weight: 500;
+    line-height: 1.6;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 42px;
+    font-weight: 700;
+    color: #228B22;
+    margin-bottom: 60px;
+    position: relative;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.section-title::after {
+    content: '★';
+    display: block;
+    font-size: 28px;
+    color: #FFD700;
+    margin-top: 15px;
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 30px;
+    margin-bottom: 60px;
+}
+
+.feature-card {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    border-left: 6px solid #FFD700;
+    border-top: 2px solid rgba(34, 139, 34, 0.2);
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #FFD700, #228B22, #87CEEB);
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(255, 215, 0, 0.2);
+}
+
+.feature-card:hover::before {
+    opacity: 1;
+}
+
+.feature-card h3 {
+    color: #228B22;
+    font-size: 24px;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.feature-card p {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.weather-widget {
+    margin-top: 20px;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+}
+
+.city-input {
+    flex: 1;
+    min-width: 200px;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.city-input:focus {
+    outline: none;
+    border-color: #FFD700;
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+}
+
+.btn-small {
+    padding: 12px 20px;
+    border-radius: 8px;
+    border: none;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-weather {
+    background: linear-gradient(135deg, #228B22 0%, #32CD32 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(34, 139, 34, 0.3);
+}
+
+.btn-weather:hover {
+    background: linear-gradient(135deg, #32CD32 0%, #228B22 100%);
+    box-shadow: 0 4px 12px rgba(34, 139, 34, 0.4);
+}
+
+.btn-search {
+    background: white;
+    color: #228B22;
+    border: 2px solid #228B22;
+}
+
+.btn-search:hover {
+    background: linear-gradient(135deg, #f0f8f0 0%, #e8f5e9 100%);
+    border-color: #FFD700;
+    color: #2F4F2F;
+}
+
+.btn-crop {
+    background: #fffbf0;
+    color: #e07a00;
+    border: 2px solid #ffdca3;
+}
+
+.btn-crop:hover {
+    background: #ffe8c4;
+}
+
+.btn-market {
+    background: #fff7f0;
+    color: #b33f00;
+    border: 2px solid #ffd3c0;
+}
+
+.btn-market:hover {
+    background: #ffe8d6;
+}
+
+.weather-result {
+    margin-top: 15px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    display: none;
+}
+
+.weather-result.show {
+    display: block;
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    padding: 40px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-box h2 {
+    color: #228B22;
+    margin-bottom: 15px;
+}
+
+.modal-box input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #FFD700;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    transition: border-color 0.3s;
+}
+
+.modal-box input:focus {
+    outline: none;
+    border-color: #228B22;
+    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.1);
+}
+
+.modal-box button {
+    background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+    color: #2F4F2F;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    width: 100%;
+    transition: all 0.3s;
+    box-shadow: 0 2px 8px rgba(255, 215, 0, 0.3);
+}
+
+.modal-box button:hover {
+    background: linear-gradient(135deg, #FFA500 0%, #FFD700 100%);
+    box-shadow: 0 4px 12px rgba(255, 215, 0, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    header {
+        padding: 12px 20px;
+        flex-wrap: wrap;
+    }
+
+    nav {
+        display: none;
+    }
+
+    .hero-title {
+        font-size: 36px;
+    }
+
+    .hero-subtitle {
+        font-size: 18px;
+    }
+
+    .cta-buttons {
+        flex-direction: column;
+    }
+
+    .main-content {
+        padding: 40px 20px;
+    }
+
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-section {
+        padding: 40px 20px;
+    }
+
+    .welcome-title {
+        font-size: 32px;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .welcome-subtitle {
+        font-size: 20px;
+    }
+
+    .welcome-description {
+        font-size: 16px;
+    }
+
+    .features-intro h3 {
+        font-size: 28px;
+    }
+
+    .detailed-feature-card {
+        padding: 25px 20px;
+    }
+
+    .detailed-feature-card h4 {
+        font-size: 22px;
+        flex-wrap: wrap;
+    }
+
+    .feature-number {
+        width: 40px;
+        height: 40px;
+        font-size: 18px;
+    }
+
+    .closing-section {
+        padding: 40px 20px;
+    }
+
+    .closing-section h3 {
+        font-size: 32px;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .closing-section p {
+        font-size: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header id="header">
+    <div class="logo-container">
+        <div class="logo-icon">
+            <img src="{% static 'images/logo.png' %}" alt="AgriSathi Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🌱';">
+        </div>
+        <div class="logo-text">AgriSathi</div>
+    </div>
+    <nav>
+        <a href="#home" class="scroll-link">Homepage</a>
+        <a href="/about/">About us</a>
+        <a href="#services" class="scroll-link">Our Services</a>
+        <a href="/blog/">Blog</a>
+        <a href="/contact/" style="background: #2c8c34; color: white; padding: 8px 20px; border-radius: 6px; font-weight: 600;">Contact us</a>
+    </nav>
+    <div class="user-actions">
+        {% if user.is_authenticated %}
+            <span class="user-greeting">Hello, {{ user.email|default:user.username }}</span>
+            <a href="/logout/" class="login-btn">Log out</a>
+        {% else %}
+            <a href="/login/" class="login-btn">Log in</a>
+            <a href="/signup/" class="signup-btn">Sign up</a>
+        {% endif %}
+    </div>
+</header>
+
+<!-- Hero Section -->
+<section class="hero-section" id="home">
+    <!-- Background Image Slideshow -->
+    <div class="hero-slideshow">
+        <div class="hero-slide active" data-bg="{% static 'images/Farmers.jpg' %}"></div>
+        <div class="hero-slide" data-bg="{% static 'images/Agriculture_farms_of_Lyngkein,_Meghalaya,_India.jpg' %}"></div>
+        <div class="hero-slide" data-bg="{% static 'images/chamfeaturecompressed.jpg' %}"></div>
+        <div class="hero-slide" data-bg="{% static 'images/agri.webp' %}"></div>
+        <div class="hero-slide" data-bg="{% static 'images/image_6487327-1.webp' %}"></div>
+    </div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+        <div class="new-features-badge">New features available</div>
+        <h1 class="hero-title">Your Guide to Modern Agriculture</h1>
+        <p class="hero-subtitle">Explore the future of agriculture with us. Discover cutting-edge insights, practical tips and the latest trends in modern farming.</p>
+        <div class="cta-buttons">
+            <a href="#welcome" class="btn-primary">
+                Getting Started
+                <span class="plus-icon">+</span>
+            </a>
+            <a href="#services" class="btn-secondary">Our Services</a>
+            <!-- Chatbot moved to floating widget (bottom-right) -->
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="main-content">
+    <!-- Welcome Section -->
+    <div class="welcome-section" id="welcome">
+        <h2 class="welcome-title">🌾 Welcome to AgriSathi</h2>
+        <p class="welcome-subtitle">Smart Digital Agriculture Management System for Meghalaya</p>
+        <div class="welcome-description">
+            <p>Farmers in Meghalaya face unpredictable monsoons, fragile hill slopes, soil erosion, and uncertain crop productivity. AgriSathi is built to solve these challenges using real-time data, smart analytics, and inclusive technology.</p>
+            <p>Our platform empowers community-based farmers, local traders, and regional distributors with timely, accurate, and actionable intelligence—making farming safer, smarter, and more profitable.</p>
+        </div>
+    </div>
+
+    <!-- Features Intro -->
+    <div class="features-intro" id="services">
+        <h3>🌱 What AgriSathi Provides</h3>
+        <p>A unified digital dashboard designed specifically for Meghalaya's hill-farming conditions.</p>
+    </div>
+
+    {% if not user.is_authenticated %}
+    <!-- Login Prompt for Non-Authenticated Users -->
+    <div style="
+        background: linear-gradient(135deg, #2c8c34, #3fa547);
+        color: white;
+        padding: 40px;
+        border-radius: 16px;
+        text-align: center;
+        margin-bottom: 40px;
+        box-shadow: 0 10px 30px rgba(44, 140, 52, 0.3);
+    ">
+        <h2 style="font-size: 28px; margin-bottom: 15px;">🔒 Access Our Services</h2>
+        <p style="font-size: 18px; margin-bottom: 25px; opacity: 0.95;">Please log in or sign up to access all AgriSathi features and services</p>
+        <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;">
+            <a href="/login/" style="
+                background: white;
+                color: #2c8c34;
+                padding: 14px 35px;
+                border-radius: 25px;
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 16px;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+                transition: all 0.3s ease;
+                display: inline-block;
+            ">Log In</a>
+            <a href="/signup/" style="
+                background: transparent;
+                color: white;
+                padding: 14px 35px;
+                border-radius: 25px;
+                text-decoration: none;
+                font-weight: 600;
+                font-size: 16px;
+                border: 2px solid white;
+                transition: all 0.3s ease;
+                display: inline-block;
+            ">Sign Up</a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Detailed Features -->
+    {% if user.is_authenticated %}
+    <div class="detailed-feature-card">
+        <h4>
+            <span class="feature-number">1️⃣</span>
+            Real-Time Weather Insights
+        </h4>
+        <div class="feature-source">Powered by Open-Meteo API</div>
+        <div class="feature-content">
+            <p><strong>Live temperature, humidity, rainfall</strong></p>
+            <p><strong>7-day forecast</strong> for irrigation planning</p>
+            <p><strong>Alerts for:</strong></p>
+            <ul>
+                <li>Heavy monsoon rainfall</li>
+                <li>Dry spells</li>
+                <li>Sudden climate changes</li>
+            </ul>
+            <div class="feature-benefit">Helps farmers make timely decisions and reduce crop loss.</div>
+        </div>
+        <div class="weather-widget" style="margin-top: 25px;">
+            <div class="input-group">
+                <button class="btn-small btn-weather" onclick="getWeather()">Get my weather</button>
+                <input type="text" id="cityInput" class="city-input" placeholder="Search by city name (e.g. Shillong)">
+                <button class="btn-small btn-search" onclick="goToCityWeather()">Search city</button>
+            </div>
+            <!-- market button moved into the Market Price Trends feature card -->
+            <div id="weatherResult" class="weather-result"></div>
+        </div>
+    </div>
+
+    <div class="detailed-feature-card" style="
+        border-left: 6px solid #f4c542;
+        background: linear-gradient(to right, #fffef8, #ffffff);
+        box-shadow: 0 4px 20px rgba(244, 197, 66, 0.15);
+    ">
+        <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+            <div style="
+                background: #f4c542;
+                width: 50px;
+                height: 50px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 24px;
+                color: white;
+            ">🏔️</div>
+            <h4 style="margin: 0; color: #2c8c34; font-size: 22px;">
+                Hill Terrain & Landslide Risk Analysis
+            </h4>
+        </div>
+        <div class="feature-source" style="color: #b8860b; font-style: italic; margin-bottom: 15px;">
+            Powered by Open-Elevation API
+        </div>
+        <div class="feature-content">
+            <ul style="list-style: none; padding-left: 0; color: #2c8c34; font-weight: 500;">
+                <li style="margin-bottom: 8px;">✓ Elevation + slope calculation</li>
+                <li style="margin-bottom: 8px;">✓ Erosion & landslide risk scoring</li>
+                <li style="margin-bottom: 8px;">✓ Vulnerable hillside alerts</li>
+                <li style="margin-bottom: 8px;">✓ Safer field selection guidance</li>
+            </ul>
+            <div style="
+                margin-top: 20px;
+                padding: 15px;
+                border-radius: 8px;
+                background: linear-gradient(135deg, #fef9e7, #fdfaf0);
+                border-left: 4px solid #f4c542;
+                color: #5d4e00;
+                font-weight: 500;
+            ">
+                Protects farmers from high-risk planting zones.
+            </div>
+            <div class="feature-actions" style="margin-top: 20px;">
+                <button class="btn-small" onclick="goToTerrain()" style="
+                    background: linear-gradient(135deg, #f4c542, #ffdd57);
+                    color: #000;
+                    padding: 12px 30px;
+                    font-weight: 600;
+                    font-size: 16px;
+                    border: none;
+                    border-radius: 25px;
+                    cursor: pointer;
+                    box-shadow: 0 4px 15px rgba(244, 197, 66, 0.3);
+                    transition: all 0.3s ease;
+                ">
+                    Analyze Terrain
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="detailed-feature-card">
+        <h4>
+            <span class="feature-number">3️⃣</span>
+            Smart Crop Recommendations
+        </h4>
+        <div class="feature-content">
+            <p>Based on Meghalaya's climate, real-time weather, and seasonal suitability.</p>
+            <p><strong>Recommended crops include:</strong></p>
+            <ul>
+                <li>Rice</li>
+                <li>Millets</li>
+                <li>Pulses</li>
+                <li>Ginger</li>
+                <li>Turmeric</li>
+            </ul>
+            <div class="feature-benefit">Supports farmers in choosing high-yield, climate-adaptive crops.</div>
+            <div class="feature-actions" style="margin-top: 16px; display:flex; gap:10px; align-items:center;">
+                <button class="btn-small btn-crop" onclick="goToCropRecommendation()">Recommend crops</button>
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input id="smart-photo" type="file" accept="image/*" style="display:inline-block;" />
+                    <input id="smart-city" placeholder="City (e.g. Shillong)" style="padding:6px 8px; border-radius:6px; border:1px solid #ddd;" />
+                    <button id="smart-analyze" class="btn-small" style="background:linear-gradient(135deg,#2c8c34,#63c476); color:white;">Smart analyze</button>
+                </div>
+            </div>
+
+            <div id="smart-result" style="display:none; margin-top:12px; padding:12px; border-radius:8px; background:#fff; border:1px solid #eef9ef; box-shadow:0 6px 18px rgba(0,0,0,0.04);">
+                <div style="display:flex; gap:12px; align-items:center;">
+                    <div id="smart-preview" style="width:68px; height:68px; border-radius:8px; background:#f2efe8; border:1px solid #e6efe0; display:flex; align-items:center; justify-content:center; overflow:hidden;"></div>
+                    <div style="flex:1;">
+                        <div style="font-weight:700; color:#136225" id="smart-city-label">City</div>
+                        <div id="smart-summary" style="color:#345; font-size:13px; margin-top:4px">–</div>
+                    </div>
+                    <div style="text-align:right; min-width:150px;">
+                        <div style="font-weight:700; color:#2c8c34">Top picks</div>
+                        <div id="smart-picks" style="margin-top:6px; color:#2f6f3f; font-weight:600">–</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="detailed-feature-card">
+        <h4>
+            <span class="feature-number">4️⃣</span>
+            Real-Time Market Price Trends
+        </h4>
+        <div class="feature-source">Using Gov of India APIs + datasets</div>
+        <div class="feature-content">
+            <ul>
+                <li><strong>Daily government-notified prices</strong></li>
+                <li><strong>Trends for major Meghalaya crops</strong></li>
+                <li><strong>Sell-at-best-time alerts</strong></li>
+            </ul>
+            <div class="feature-benefit">Helps farmers maximize profit and avoid exploitation.</div>
+            <div class="feature-actions" style="margin-top: 16px; display:flex; gap:8px; align-items:center;">
+                <button class="btn-small btn-market" onclick="goToMarketPrices()">Market prices</button>
+                <button class="btn-small btn-analysis" onclick="goToAnalysis()">Analysis</button>
+            </div>
+        </div>
+    </div>
+
+<div class="detailed-feature-card" style="margin-bottom: 40px;">
+    <h4>
+        <span class="feature-number">5️⃣</span>
+        USSD + Voice Assistant Support
+    </h4>
+    <div class="feature-content">
+        <p>For farmers without smartphones or internet</p>
+        <ul>
+            <li><strong>Dial simple USSD code</strong> (e.g., *123#)</li>
+            <li><strong>Receive weather, crop advice, and prices</strong></li>
+            <li><strong>Voice assistant reads responses</strong> in local language</li>
+            <li><strong>SMS summary sent automatically</strong></li>
+        </ul>
+        <div class="feature-benefit">Ensures digital inclusion for all farmers.</div>
+
+        <!-- UI BOX FOR USER INPUT -->
+        <div style="
+            margin-top: 40px;
+            padding: 25px;
+            border-radius: 12px;
+            background: #ffffff;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+            border-left: 6px solid #2c8c34;
+        ">
+            <h2 style="color: #2c8c34; margin-bottom: 10px;">Try AgriSathi Assistant</h2>
+
+            <p style="color: #444; margin-bottom: 18px;">
+                Enter your phone number to simulate USSD, Voice, or SMS interaction.
+            </p>
+
+            <form action="/simulate/" method="POST" style="margin-bottom: 20px;">
+                {% csrf_token %}
+
+                <label style="font-weight: bold;">Phone Number:</label><br>
+                <input type="text" name="phone" placeholder="+91XXXXXXXXXX" required
+                    style="
+                        width: 100%;
+                        padding: 12px;
+                        margin-top: 6px;
+                        border-radius: 8px;
+                        border: 1px solid #ccc;
+                        font-size: 16px;
+                    ">
+                
+                <label style="font-weight: bold; margin-top: 15px; display: block;">Choose Action:</label>
+                <select name="action"
+                        style="
+                            width: 100%;
+                            padding: 12px;
+                            margin-top: 6px;
+                            border-radius: 8px;
+                            border: 1px solid #ccc;
+                            font-size: 16px;
+                        ">
+                    <option value="ussd">Test USSD Menu</option>
+                    <option value="voice">Simulate Voice Call</option>
+                    <option value="sms">Send SMS Summary</option>
+                </select>
+
+                <button type="submit"
+                        style="
+                            margin-top: 20px;
+                            padding: 12px 25px;
+                            background: #2c8c34;
+                            color: white;
+                            border: none;
+                            border-radius: 8px;
+                            font-size: 16px;
+                            cursor: pointer;
+                        ">
+                    Submit
+                </button>
+            </form>
+
+            <div style="font-size: 14px; color: #999;">
+                *This is a simulation UI for testing AgriSathi’s USSD, Voice, and SMS features.
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="detailed-feature-card" style="margin-bottom: 40px;">
+    <h4>
+        <span class="feature-number">6️⃣</span>
+        Integrated GIS Mapping
+    </h4>
+    <div class="feature-source">Using Leaflet.js + Elevation + Weather Layers</div>
+
+    <div class="feature-content">
+        <ul>
+            <li><strong>Interactive Meghalaya map</strong></li>
+            <li><strong>Rainfall overlays</strong></li>
+            <li><strong>Soil & crop zones</strong></li>
+            <li><strong>High-risk slope markers</strong></li>
+            <li><strong>Market hotspots</strong></li>
+        </ul>
+
+        <div class="feature-benefit">
+            Gives farmers a visual understanding of climate, terrain, and nearby markets.
+        </div>
+
+        <!-- ✅ MOVED RESEARCH BUTTON HERE -->
+        <div style="margin-top:20px;">
+            <a href="/gis/" class="research-btn">
+                <span class="research-icon" aria-hidden="true">🔍</span>
+                <span class="research-text">Open GIS Map</span>
+            </a>
+        </div>
+    </div>
+</div>
+    {% endif %}
+
+    <!-- Closing Section -->
+    <div class="closing-section">
+        <h3>🌾 AgriSathi</h3>
+        <p>Empowering Meghalaya's Farmers with Data, Insight & Accessibility</p>
+    </div>
+</div>
+
+<!-- Location Modal -->
+<div id="locationModal" class="modal">
+    <div class="modal-box">
+        <h2>Enter Your Location</h2>
+        <p>We use your location to show weather, soil & crop insights.</p>
+        <input id="locInput" type="text" placeholder="Village / District">
+        <button onclick="closeModal()">Continue</button>
+    </div>
+</div>
+
+<script>
+// ---------------- WEATHER ----------------
+
+async function getWeather() {
+    const resultEl = document.getElementById("weatherResult");
+    resultEl.classList.add("show");
+    resultEl.style.color = "#111";
+    resultEl.innerHTML = "<p>Looking up your location...</p>";
+
+    function showError(msg) {
+        resultEl.style.color = "red";
+        resultEl.innerHTML = `<p>${msg}</p>`;
+    }
+
+    const getCoords = () =>
+        new Promise((resolve) => {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+                    () => resolve(null),
+                    { timeout: 8000 }
+                );
+            } else resolve(null);
+        });
+
+    const coords = await getCoords();
+    let lat, lon;
+
+    if (coords) {
+        lat = coords.lat;
+        lon = coords.lon;
+    } else {
+        const manual = prompt("Enter coordinates as lat,lon (e.g. 12.34,56.78)");
+        if (!manual) return showError("No location provided.");
+
+        const parts = manual.split(",");
+        if (parts.length < 2) return showError("Invalid coordinates format.");
+
+        lat = parts[0].trim();
+        lon = parts[1].trim();
+    }
+
+    resultEl.innerHTML = `<p>Fetching weather for ${lat}, ${lon}...</p>`;
+
+    try {
+        const res = await fetch(
+            `/get-weather/?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&format=json`
+        );
+        if (!res.ok) throw new Error(`Server returned ${res.status}`);
+
+        const data = await res.json();
+
+        resultEl.style.color = "#111";
+        resultEl.innerHTML = `
+            <p><strong>Temperature:</strong> ${data.temperature} °C</p>
+            <p><strong>Humidity:</strong> ${data.humidity} %</p>
+            <p><strong>Precipitation:</strong> ${data.precipitation} mm</p>
+        `;
+    } catch (e) {
+        showError("Unable to fetch weather — " + e.message);
+    }
+}
+
+
+// ---------------- CITY ROUTES ----------------
+
+function goToCityWeather() {
+    const city = document.getElementById("cityInput").value.trim();
+    if (!city) return alert("Enter a city name first");
+    window.location.href = "/get-weather/?city=" + encodeURIComponent(city);
+}
+
+function goToCropRecommendation() {
+    const city = document.getElementById("cityInput").value.trim();
+    if (city) {
+        window.location.href = "/recommend-crop/?city=" + encodeURIComponent(city);
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            window.location.href = `/recommend-crop/?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`;
+        },
+        () => alert("Please enter a city or allow location access.")
+    );
+}
+
+function goToMarketPrices() {
+    const city = document.getElementById("cityInput").value.trim();
+    if (city) {
+        window.location.href = "/market-prices/?city=" + encodeURIComponent(city);
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            window.location.href = `/market-prices/?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`;
+        },
+        () => alert("Please enter a city or allow location access.")
+    );
+}
+
+function goToAnalysis() {
+    const city = document.getElementById("cityInput")?.value?.trim();
+    if (city) {
+        window.location.href = "/analysis/?city=" + encodeURIComponent(city);
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        (pos) => {
+            window.location.href = `/analysis/?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`;
+        },
+        () => alert("Please enter a city or allow location access.")
+    );
+}
+
+function goToTerrain() {
+    window.location.href = "/terrain/";
+}
+
+function goToContact() {
+    window.location.href = "/contact/";
+}
+
+
+// ---------------- SMOOTH SCROLLING FOR NAVIGATION ----------------
+
+document.addEventListener("DOMContentLoaded", () => {
+    // Smooth scroll for navigation links
+    document.querySelectorAll('.scroll-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            const targetId = this.getAttribute('href').substring(1);
+            const targetElement = document.getElementById(targetId);
+            if (targetElement) {
+                targetElement.scrollIntoView({ 
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+
+    // Smooth scroll for CTA buttons and anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(link => {
+        link.addEventListener('click', function(e) {
+            const targetId = this.getAttribute('href').substring(1);
+            if (targetId) {
+                e.preventDefault();
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({ 
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            }
+        });
+    });
+});
+
+// ---------------- SLIDESHOW (RIGHT → LEFT CONTINUOUS) ----------------
+
+document.addEventListener("DOMContentLoaded", () => {
+    const slides = document.querySelectorAll(".hero-slide");
+    let i = 0;
+
+    slides.forEach((slide, index) => {
+        slide.style.backgroundImage = `url('${slide.dataset.bg}')`;
+        slide.classList.add(index === 0 ? "active" : "next");
+    });
+
+    function nextSlide() {
+        const prev = i;
+        i = (i + 1) % slides.length;
+
+        slides[prev].classList.remove("active");
+        slides[prev].classList.add("prev");
+
+        slides[i].classList.remove("prev", "next");
+        slides[i].classList.add("active");
+
+        slides.forEach((s, idx) => {
+            if (idx !== i && idx !== prev) {
+                s.classList.remove("active", "prev");
+                s.classList.add("next");
+            }
+        });
+    }
+
+    setInterval(nextSlide, 3000);
+});
+
+document.querySelectorAll("a.scroll-link").forEach((link) => {
+    link.addEventListener("click", function (e) {
+        const href = this.getAttribute("href");
+        if (!href.startsWith("#")) return;
+
+        e.preventDefault();
+
+        const target = document.querySelector(href);
+        if (!target) return;
+
+        const OFFSET = 120;
+        const pos = target.getBoundingClientRect().top + window.scrollY - OFFSET;
+
+        window.scrollTo({
+            top: pos,
+            behavior: "smooth",
+        });
+    });
+});
+
+</script>
+
+<!-- Floating chat widget (bottom-right) -->
+<style>
+    /* Launcher */
+    .agri-chat-launcher {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: linear-gradient(135deg,#2c8c34,#6bbf4a);
+        display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:1200;box-shadow:0 8px 30px rgba(0,0,0,0.2);
+    }
+    .agri-chat-launcher img{width:44px;height:44px;border-radius:50%}
+    .agri-chat-launcher:hover{transform:translateY(-3px);transition:transform 160ms}
+    .agri-unread-badge{min-width:18px;text-align:center}
+
+    /* Widget */
+    .agri-chat-widget{
+        position:fixed;right:28px;bottom:100px;width:360px;height:520px;background:#fff;border-radius:12px;box-shadow:0 18px 60px rgba(0,0,0,0.25);z-index:1200;display:flex;flex-direction:column;overflow:hidden;font-family:inherit;
+        transform: translateY(8px);
+        opacity: 0;
+        transition: transform 240ms cubic-bezier(.2,.9,.2,1), opacity 180ms ease;
+    }
+    .agri-chat-widget[aria-hidden="false"]{ transform: translateY(0); opacity: 1 }
+    .agri-chat-header{background:linear-gradient(90deg,#2c8c34,#3ea23a);color:white;padding:12px 14px;display:flex;align-items:center;justify-content:space-between}
+    .agri-chat-header strong{font-size:16px}
+    .agri-chat-close{background:transparent;border:none;color:white;font-weight:700;font-size:16px;cursor:pointer}
+    .agri-chat-body{padding:12px;flex:1;overflow:auto;background:#f7f7f8}
+    .chat-messages{height:100%;display:flex;flex-direction:column;gap:8px}
+    .message.user{text-align:right}
+    .message .bubble{padding:8px 10px;border-radius:12px;display:inline-block;max-width:80%}
+    .message.user .bubble{background:#2c8c34;color:white}
+    .message.bot .bubble{background:#fff;border:1px solid #eee;color:#111}
+    .message.typing .bubble{background:transparent;border:0}
+    .typing-dots{display:inline-block;height:10px;line-height:10px}
+    .typing-dots span{display:inline-block;width:6px;height:6px;background:#bbb;border-radius:50%;margin:0 3px;opacity:0.6;transform:translateY(0);animation:dot 1s infinite}
+    .typing-dots span:nth-child(2){animation-delay:0.15s}
+    .typing-dots span:nth-child(3){animation-delay:0.3s}
+    @keyframes dot{50%{transform:translateY(-5px);opacity:1}}
+    .agri-chat-footer{padding:10px;border-top:1px solid #eee;display:flex;gap:8px}
+    .agri-chat-footer input[type="text"]{flex:1;padding:8px;border-radius:8px;border:1px solid #ccc}
+    .agri-chat-footer button{background:#2c8c34;color:white;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .agri-chat-header .agri-chat-minimize{background:transparent;border:0;color:white;font-size:14px;cursor:pointer;margin-left:6px}
+
+    @media(max-width:480px){
+        .agri-chat-widget{right:12px;left:12px;width:auto;height:60vh;bottom:84px}
+    }
+    /* Minimized state: show just header as small bar */
+    .agri-chat-widget.agri-minimized{height:56px;width:260px;border-radius:10px;overflow:visible}
+    .agri-chat-widget.agri-minimized .agri-chat-body,.agri-chat-widget.agri-minimized .agri-chat-footer{display:none}
+    .agri-unread-badge{font-weight:700}
+</style>
+
+<!-- Chat launcher + widget elements -->
+<div id="agri-chat-launcher" class="agri-chat-launcher" aria-label="Open chat" role="button" tabindex="0">
+    <!-- fallback icon -->
+    <img src="{% static 'images/chat_icon_white.png' %}" alt="Chat" onerror="this.style.display='none'; this.parentElement.innerHTML='💬'">
+</div>
+
+<div id="agri-chat-widget" class="agri-chat-widget" style="display:none;" aria-hidden="true" role="dialog" aria-label="Chat with AgriSathi">
+    <div class="agri-chat-header">
+        <strong>AgriSathi Chat</strong>
+        <button id="agri-chat-close" class="agri-chat-close" aria-label="Close chat">✕</button>
+    </div>
+    <div class="agri-chat-body">
+        <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+    </div>
+    <div class="agri-chat-footer">
+        <input id="chat-input" type="text" placeholder="Ask me something..." aria-label="Message input" />
+        <button id="send-btn">Send</button>
+    </div>
+</div>
+
+<!-- load chatbot client logic (widget supports multi-turn history) -->
+<!-- Smart recommendation JS -->
+<script src="/static/js/smart_recommend.js"></script>
+<!-- load chatbot client logic (widget supports multi-turn history) -->
+<script src="/static/js/chatbot.js"></script>
+
+</body>
+</html>

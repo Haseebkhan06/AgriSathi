@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AgriSathi Chatbot</title>
+    <link rel="stylesheet" href="/static/css/gis.css">
+    <style>
+      .chat-container { max-width:900px; margin: 60px auto; padding:24px; background:#fff; border-radius:10px; box-shadow: 0 6px 20px rgba(0,0,0,0.08);} 
+      .chat-messages { height: 420px; overflow:auto; border:1px solid #eee; padding:12px; border-radius:8px; background:#fafafa; }
+      .message { margin:10px 0; }
+      .message.user { text-align: right; }
+      .message .bubble { display:inline-block; padding:10px 14px; border-radius:16px; max-width:78%; }
+      .message.user .bubble { background:#2c8c34; color:white; }
+      .message.bot .bubble { background:#f0f0f0; color:#222; }
+      .chat-input { display:flex; gap:8px; margin-top:12px; }
+      .chat-input input[type="text"] { flex:1; padding:10px 12px; border-radius:8px; border: 1px solid #ccc; }
+      .chat-input button { padding:10px 14px; border:none; border-radius:8px; background:#228B22; color:white; }
+    </style>
+  </head>
+  <body>
+    <div class="chat-container">
+      <h2>AgriSathi Chatbot — Ask about farming, crops, weather and markets</h2>
+
+      <div class="chat-messages" id="chat-messages" aria-live="polite"></div>
+
+      <div class="chat-input">
+        <input id="chat-input" type="text" placeholder="Ask me something about farming or the project..." />
+        <button id="send-btn">Send</button>
+      </div>
+
+      <div style="margin-top:12px; font-size:13px; color:#666">Note: this demo uses a local transformers engine when installed, or falls back to Hugging Face Inference API (requires HF_API_KEY in settings). Responses may be canned if neither is available.</div>
+    </div>
+
+    <script src="/static/js/chatbot.js"></script>
+  </body>
+</html>

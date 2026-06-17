@@ -1,0 +1,21 @@
+Crop Type,Soil Type,Soil pH,Soil Moisture Level,Erosion Risk,Rainfall Last (24h),Rainfall Deviation,Temperature (°C),Humidity %
+Rice,Loamy,6.2,32,3,25,-10,22,78
+Maize,Sandy,5.8,28,5,15,-25,24,72
+Pulses,Clay,6.5,35,2,30,-5,21,80
+Ginger,Loamy,6.0,30,4,20,-15,23,75
+Spices,Sandy,5.6,25,6,10,-30,25,70
+Rice,Clay,6.3,33,3,28,-8,22,78
+Maize,Loamy,6.1,31,4,22,-12,23,76
+Pulses,Sandy,5.7,27,5,14,-28,24,71
+Ginger,Clay,6.4,34,2,32,-3,21,82
+Spices,Loamy,6.0,30,3,18,-18,22,77
+Rice,Sandy,5.5,26,6,12,-27,25,69
+Maize,Clay,6.2,33,3,29,-6,21,79
+Pulses,Loamy,6.1,31,4,21,-14,23,75
+Ginger,Sandy,5.8,28,5,16,-25,24,73
+Spices,Clay,6.5,35,2,33,-2,22,81
+Rice,Loamy,6.0,30,4,20,-15,23,76
+Maize,Sandy,5.6,25,6,11,-30,25,70
+Pulses,Clay,6.3,34,3,31,-5,22,80
+Ginger,Loamy,6.2,32,3,23,-11,22,77
+Spices,Sandy,5.7,27,5,15,-27,24,72

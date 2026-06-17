@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Market prices — {{ city }}</title>
+  <style>
+    body{font-family:Inter, Arial, sans-serif;background:linear-gradient(180deg,#fffef6,#fdfef4);color:#1a3a10}
+    .wrap{max-width:880px;margin:48px auto;padding:20px}
+    .card{background:#fff;padding:22px;border-radius:12px;box-shadow:0 8px 24px rgba(18,50,18,0.06)}
+    h1{margin:0;font-size:24px}
+    .list{margin-top:18px;display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center}
+    .item{padding:12px;border-radius:8px;background:linear-gradient(180deg,#fff,#fffdf5);display:flex;justify-content:space-between;align-items:center;border-left:6px solid #ffdca3}
+    .price{font-weight:800;color:#d35400}
+    .note{color:#465d45;margin-top:10px}
+    .back{display:inline-block;margin-top:18px;padding:8px 12px;border-radius:8px;border:1px solid #efe7d4;color:#2a4a24;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Market prices for top crops — {{ city }}</h1>
+      <div class="note">Prices shown are indicative and, if a real provider is configured, will come from that data source.</div>
+
+      <div class="list">
+        {% for it in items %}
+          <div class="item">
+            <div>{{ it.crop }}</div>
+            <div class="price">{% if it.price %}₹ {{ it.price }}{% else %}N/A{% endif %}</div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <a class="back" href="/">← Back to dashboard</a>
+    </div>
+  </div>
+</body>
+</html>

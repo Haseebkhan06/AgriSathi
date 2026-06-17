@@ -1,0 +1,544 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hill Terrain & Landslide Risk Analysis — AgriSathi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .header-text h1 {
+            font-size: 32px;
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+
+        .header-text p {
+            color: #718096;
+            font-size: 15px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+        }
+
+        .feature-list li {
+            background: #f7fafc;
+            padding: 12px 18px;
+            border-radius: 8px;
+            color: #22863a;
+            font-weight: 600;
+            font-size: 14px;
+            border-left: 4px solid #48bb78;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #f59e0b;
+            color: #78350f;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .analysis-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 14px 32px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .results-container {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .results-container.active {
+            display: block;
+        }
+
+        .risk-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .risk-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .risk-badge {
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+
+        .risk-safe { background: #d1fae5; color: #065f46; }
+        .risk-low { background: #dbeafe; color: #1e40af; }
+        .risk-moderate { background: #fef3c7; color: #92400e; }
+        .risk-high { background: #fed7aa; color: #9a3412; }
+        .risk-critical { background: #fecaca; color: #991b1b; }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .metric-card {
+            background: #f7fafc;
+            padding: 18px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 13px;
+            color: #718096;
+            font-weight: 600;
+        }
+
+        .recommendation-box {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid #6366f1;
+        }
+
+        .recommendation-box h3 {
+            color: #312e81;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+
+        .recommendation-box p {
+            color: #4338ca;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .factors-list {
+            list-style: none;
+            margin-top: 15px;
+        }
+
+        .factors-list li {
+            padding: 10px;
+            background: #fef3c7;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            color: #78350f;
+            font-size: 14px;
+            border-left: 3px solid #f59e0b;
+        }
+
+        .zones-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .zone-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .zone-card h4 {
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .zone-safe h4 { color: #065f46; }
+        .zone-vulnerable h4 { color: #991b1b; }
+
+        .zone-list {
+            list-style: none;
+        }
+
+        .zone-item {
+            padding: 10px;
+            background: #f7fafc;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fecaca;
+            color: #991b1b;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .zones-section {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="icon">⛰️</div>
+                <div class="header-text">
+                    <h1>Hill Terrain & Landslide Risk Analysis</h1>
+                    <p>Powered by Open-Elevation API</p>
+                </div>
+            </div>
+
+            <ul class="feature-list">
+                <li>✓ Elevation + slope calculation</li>
+                <li>✓ Erosion & landslide risk scoring</li>
+                <li>✓ Vulnerable hillside alerts</li>
+                <li>✓ Safer field selection guidance</li>
+            </ul>
+
+            <div class="info-box">
+                <strong>🛡️ Protects farmers from high-risk planting zones.</strong><br>
+                Enter your location coordinates to analyze terrain elevation, calculate slopes, and identify areas with high landslide or erosion risk. Perfect for Meghalaya's hilly terrain!
+            </div>
+        </div>
+
+        <div class="analysis-section">
+            <h2 style="margin-bottom: 20px; color: #2d3748;">Analyze Your Location</h2>
+            
+            <form id="analysis-form">
+                <div class="input-row">
+                    <div class="input-group">
+                        <label for="latitude">Latitude *</label>
+                        <input type="number" id="latitude" step="0.000001" placeholder="25.4670" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="longitude">Longitude *</label>
+                        <input type="number" id="longitude" step="0.000001" placeholder="91.3662" required>
+                    </div>
+                    <div class="input-group">
+                        <label for="radius">Analysis Radius (m)</label>
+                        <input type="number" id="radius" value="500" min="100" max="2000" step="100">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="analyze-btn">
+                    🔍 Analyze Terrain Risk
+                </button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Fetching elevation data and calculating terrain risk...</p>
+            </div>
+
+            <div class="error-message" id="error-message"></div>
+        </div>
+
+        <div class="results-container" id="results">
+            <!-- Results will be populated here -->
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('analysis-form');
+        const loadingEl = document.getElementById('loading');
+        const errorEl = document.getElementById('error-message');
+        const resultsEl = document.getElementById('results');
+        const analyzeBtn = document.getElementById('analyze-btn');
+
+        // Try to get user's location
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    document.getElementById('latitude').value = position.coords.latitude.toFixed(6);
+                    document.getElementById('longitude').value = position.coords.longitude.toFixed(6);
+                },
+                (error) => {
+                    console.log('Geolocation not available, using default Shillong coordinates');
+                }
+            );
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const latitude = parseFloat(document.getElementById('latitude').value);
+            const longitude = parseFloat(document.getElementById('longitude').value);
+            const radius = parseInt(document.getElementById('radius').value);
+
+            // Show loading, hide results/errors
+            loadingEl.classList.add('active');
+            errorEl.classList.remove('active');
+            resultsEl.classList.remove('active');
+            analyzeBtn.disabled = true;
+
+            try {
+                const response = await fetch('/terrain/api/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ latitude, longitude, radius })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                displayResults(data);
+                resultsEl.classList.add('active');
+
+            } catch (error) {
+                errorEl.textContent = `Error: ${error.message}`;
+                errorEl.classList.add('active');
+            } finally {
+                loadingEl.classList.remove('active');
+                analyzeBtn.disabled = false;
+            }
+        });
+
+        function displayResults(data) {
+            const riskClass = `risk-${data.risk_assessment.risk_level}`;
+            
+            resultsEl.innerHTML = `
+                <div class="risk-card">
+                    <div class="risk-header">
+                        <h2 style="color: #2d3748;">Risk Assessment Results</h2>
+                        <span class="risk-badge ${riskClass}">${data.risk_assessment.risk_label}</span>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value">${data.center_location.elevation}m</div>
+                            <div class="metric-label">Center Elevation</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">${data.terrain_metrics.max_slope}°</div>
+                            <div class="metric-label">Max Slope</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">${data.terrain_metrics.average_slope}°</div>
+                            <div class="metric-label">Average Slope</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value">${data.terrain_metrics.elevation_range}m</div>
+                            <div class="metric-label">Elevation Range</div>
+                        </div>
+                    </div>
+
+                    ${data.risk_assessment.risk_factors.length > 0 ? `
+                        <h3 style="color: #2d3748; margin-top: 20px; margin-bottom: 10px;">⚠️ Risk Factors Detected:</h3>
+                        <ul class="factors-list">
+                            ${data.risk_assessment.risk_factors.map(factor => `<li>${factor}</li>`).join('')}
+                        </ul>
+                    ` : ''}
+
+                    <div class="recommendation-box">
+                        <h3>📋 Recommendation</h3>
+                        <p>${data.risk_assessment.recommendation}</p>
+                    </div>
+                </div>
+
+                <div class="risk-card">
+                    <h3 style="color: #2d3748; margin-bottom: 20px;">🗺️ Field Selection Guidance</h3>
+                    
+                    <div class="zones-section">
+                        <div class="zone-card zone-safe">
+                            <h4>✅ Safer Zones (${data.field_guidance.safe_zones_count} found)</h4>
+                            <ul class="zone-list">
+                                ${data.field_guidance.safe_zones.map(zone => `
+                                    <li class="zone-item">
+                                        📍 ${zone.latitude.toFixed(4)}, ${zone.longitude.toFixed(4)}<br>
+                                        Elevation: ${zone.elevation}m | Slope: ${zone.slope}°
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="zone-card zone-vulnerable">
+                            <h4>⚠️ Vulnerable Zones (${data.field_guidance.vulnerable_zones_count} found)</h4>
+                            <ul class="zone-list">
+                                ${data.field_guidance.vulnerable_zones.map(zone => `
+                                    <li class="zone-item">
+                                        📍 ${zone.latitude.toFixed(4)}, ${zone.longitude.toFixed(4)}<br>
+                                        Elevation: ${zone.elevation}m | Slope: ${zone.slope}°
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/mZEZPo5hXDoFnP9CQ="
+      crossorigin=""/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.css" />
+<link rel="stylesheet" href="{% static 'css/gis.css' %}" />
+{% endblock %}
+
+{% block content %}
+<div class="gis-container">
+        <div class="map-container" id="map"></div>
+
+        <!-- Layer controls toggle (visible on small screens) -->
+        <button id="layer-toggle" class="layer-toggle" aria-controls="layer-controls" aria-expanded="false" aria-label="Toggle map layer controls" title="Toggle map layers">
+            ☰ Layers
+        </button>
+
+        <div id="layer-controls" class="layer-controls" role="region" aria-labelledby="layer-controls-heading">
+        <h3 id="layer-controls-heading">🗺️ Map Layers</h3>
+        
+        <div class="layer-section">
+            <h4>Base Layers</h4>
+            <div class="form-check">
+                <input class="form-check-input base-layer" type="radio" name="baseLayer" id="osm" value="osm" checked aria-label="OpenStreetMap base layer">
+                <label class="form-check-label" for="osm">OpenStreetMap</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input base-layer" type="radio" name="baseLayer" id="satellite" value="satellite">
+                <label class="form-check-label" for="satellite">Satellite</label>
+            </div>
+        </div>
+        
+        <div class="layer-section">
+            <h4>Overlay Layers</h4>
+            <div class="form-check">
+                <input class="form-check-input overlay-layer" type="checkbox" id="rainfall-layer" aria-label="Toggle rainfall overlay">
+                <label class="form-check-label" for="rainfall-layer">🌧️ Rainfall Overlay</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input overlay-layer" type="checkbox" id="soil-layer" aria-label="Toggle soil and crop zones overlay">
+                <label class="form-check-label" for="soil-layer">🌱 Soil & Crop Zones</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input overlay-layer" type="checkbox" id="slope-layer" aria-label="Toggle slope danger zones overlay">
+                <label class="form-check-label" for="slope-layer">⚠️ Slope Danger Zones</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input overlay-layer" type="checkbox" id="market-layer" checked aria-label="Toggle market hotspots overlay">
+                <label class="form-check-label" for="market-layer">🛒 Market Hotspots</label>
+            </div>
+        </div>
+        
+        <div class="info-panel" id="info-panel" role="status" aria-live="polite">
+            <h5>Location Information</h5>
+            <div id="location-info">Click on the map to see details</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
+<script>
+    // Build a simple MAP_CONFIG object from template vars — numeric fields are left as numbers
+    const MAP_CONFIG = {
+        defaultLat: {{ default_lat|default:"25.4670" }},
+        defaultLng: {{ default_lng|default:"91.3662" }},
+        defaultZoom: {{ default_zoom|default:"8" }},
+        mapboxToken: "{{ mapbox_access_token|default:'' }}",
+        weatherApiKey: "{{ open_weather_api_key|default:'' }}",
+        endpoints: {
+            weather: "{% url 'weather_api' %}",
+            soil: "{% url 'soil_api' %}",
+            slope: "{% url 'slope_api' %}",
+            markets: "{% url 'market_api' %}"
+        }
+    };
+</script>
+
+<script src="{% static 'js/gis/map.js' %}"></script>
+<script src="{% static 'js/gis/accessibility.js' %}"></script>
+{% endblock %}

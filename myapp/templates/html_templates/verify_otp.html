@@ -1,0 +1,220 @@
+{% load static %}
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Verify Code — AgriSathi</title>
+  <link rel="stylesheet" href="{% static 'css/login.css' %}">
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    .verify-container {
+      background: white;
+      max-width: 480px;
+      width: 90%;
+      padding: 40px;
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .verify-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #2c8c34, #3fa547);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      margin: 0 auto 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+      font-size: 28px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #666;
+      margin-bottom: 30px;
+      line-height: 1.6;
+    }
+
+    .email-badge {
+      background: #f0f9ff;
+      padding: 10px 15px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 25px;
+      border-left: 4px solid #2c8c34;
+    }
+
+    .email-badge strong {
+      color: #2c8c34;
+      font-weight: 600;
+    }
+
+    .form-error {
+      background: #fee;
+      color: #c33;
+      padding: 12px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      border-left: 4px solid #c33;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 16px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-size: 24px;
+      text-align: center;
+      letter-spacing: 8px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .code-input:focus {
+      outline: none;
+      border-color: #2c8c34;
+      box-shadow: 0 0 0 3px rgba(44, 140, 52, 0.1);
+    }
+
+    .verify-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #2c8c34, #3fa547);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(44, 140, 52, 0.3);
+    }
+
+    .verify-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(44, 140, 52, 0.4);
+    }
+
+    .verify-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .resend-section {
+      margin-top: 25px;
+      text-align: center;
+      color: #666;
+    }
+
+    .resend-section a {
+      color: #2c8c34;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .resend-section a:hover {
+      text-decoration: underline;
+    }
+
+    .timer {
+      display: inline-block;
+      margin-left: 5px;
+      color: #2c8c34;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="verify-container">
+    <div class="verify-icon">📧</div>
+    <h1>Verify Your Email</h1>
+    <p class="subtitle">We've sent a 6-digit verification code to your email</p>
+    
+    <div class="email-badge">
+      <strong>{{ contact }}</strong>
+    </div>
+
+    {% if error %}
+      <div class="form-error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" action="">
+      {% csrf_token %}
+      <input 
+        id="code-input"
+        type="text" 
+        name="code" 
+        class="code-input"
+        placeholder="000000" 
+        maxlength="6"
+        pattern="[0-9]{6}"
+        required
+        autofocus
+      >
+      <button type="submit" class="verify-btn" id="verify-btn">
+        Verify & Login
+      </button>
+    </form>
+
+    <div class="resend-section">
+      <p>Didn't receive the code? <a href="/login/">Resend Code</a></p>
+      <p style="margin-top: 10px; font-size: 14px;">Code expires in <span class="timer" id="timer">10:00</span></p>
+    </div>
+  </div>
+
+  <script>
+    // Auto-format code input
+    const codeInput = document.getElementById('code-input');
+    const verifyBtn = document.getElementById('verify-btn');
+
+    codeInput.addEventListener('input', function(e) {
+      // Only allow numbers
+      this.value = this.value.replace(/[^0-9]/g, '');
+      
+      // Enable button when 6 digits entered
+      if (this.value.length === 6) {
+        verifyBtn.disabled = false;
+      } else {
+        verifyBtn.disabled = true;
+      }
+    });
+
+    // Countdown timer
+    let timeLeft = 600; // 10 minutes in seconds
+    const timerElement = document.getElementById('timer');
+
+    function updateTimer() {
+      const minutes = Math.floor(timeLeft / 60);
+      const seconds = timeLeft % 60;
+      timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+      
+      if (timeLeft > 0) {
+        timeLeft--;
+      } else {
+        timerElement.textContent = 'Expired';
+        timerElement.style.color = '#c33';
+      }
+    }
+
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

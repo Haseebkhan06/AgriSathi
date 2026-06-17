@@ -1,0 +1,258 @@
+/* CRITICAL: Ensure proper height cascade */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+}
+
+/* Main container */
+.gis-container {
+    display: flex;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Map container */
+.map-container {
+    flex: 1;
+    height: 100%;
+    width: 100%;
+    background: #f5f5f5;
+    position: relative;
+}
+
+/* Layer controls */
+.layer-controls {
+    width: 300px;
+    padding: 20px;
+    background: #fff;
+    box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
+    overflow-y: auto;
+}
+
+/* Toggle button (desktop hidden, visible on smaller screens) */
+.layer-toggle {
+    display: none; /* enabled for mobile in media query */
+    position: fixed;
+    z-index: 1500;
+    bottom: 18px;
+    right: 18px;
+    background: #2c8c34;
+    color: white;
+    border: none;
+    padding: 10px 14px;
+    border-radius: 22px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    font-weight: 600;
+}
+
+.layer-toggle:focus-visible,
+.layer-controls .form-check-input:focus-visible,
+.layer-controls .form-check-label:focus-visible {
+    outline: 3px solid rgba(44,140,52,0.25);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+
+.layer-controls h3 {
+    margin-top: 0;
+    color: #2c8c34;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 10px;
+}
+
+.layer-section {
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.layer-section h4 {
+    color: #2c8c34;
+    font-size: 1rem;
+    margin: 15px 0 10px 0;
+}
+
+.form-check {
+    margin-bottom: 8px;
+    padding: 5px 0;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.form-check:hover {
+    background-color: #f8f9fa;
+}
+
+.form-check-label {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 5px 0;
+}
+
+.form-check-input {
+    margin-right: 10px;
+}
+
+/* Info panel */
+.info-panel {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e9ecef;
+}
+
+.info-panel h5 {
+    margin-top: 0;
+    color: #2c8c34;
+    font-size: 1rem;
+}
+
+#location-info {
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+/* Leaflet overrides - CRITICAL FIX FOR BROKEN TILES */
+.leaflet-container {
+    background: #f8f9fa;
+    width: 100%;
+    height: 100%;
+}
+
+.leaflet-container img {
+    max-width: none !important;
+    max-height: none !important;
+}
+
+.leaflet-tile-container {
+    width: 100%;
+    height: 100%;
+}
+
+.leaflet-tile {
+    width: 256px !important;
+    height: 256px !important;
+}
+
+.leaflet-control-layers {
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .gis-container {
+        flex-direction: column;
+        height: auto;
+    }
+    
+    .map-container {
+        height: 60vh;
+    }
+    
+    .layer-controls {
+        /* on small screens we make it a slide-in drawer from the right */
+        position: fixed;
+        top: 64px; /* adjust depending on header height */
+        right: 0;
+        height: calc(100% - 80px);
+        width: 320px;
+        max-width: 92%;
+        transform: translateX(100%);
+        transition: transform 220ms ease-out, box-shadow 160ms ease;
+        z-index: 1400;
+        border-left: 1px solid rgba(0,0,0,0.06);
+        box-shadow: -8px 0 30px rgba(0,0,0,0.25);
+        background: #fff;
+    }
+
+    /* When the drawer is open we add the open class (managed by JS) */
+    .layer-controls.open {
+        transform: translateX(0);
+    }
+
+    /* Show the toggle button on small screens */
+    .layer-toggle {
+        display: inline-block;
+    }
+
+    /* Make the map take full viewport behind the drawer */
+    .map-container {
+        height: calc(100vh - 56px);
+    }
+}
+
+/* Keyboard friendly focus states for controls */
+.form-check-input:focus {
+    box-shadow: 0 0 0 3px rgba(44,140,52,0.12);
+    border-color: #2c8c34;
+}
+
+/* Small visual affordance for closed drawer — keep toggle button visible */
+.layer-controls[aria-hidden="true"] {
+    /* reduce visual impact when considered hidden (JS will update aria-hidden) */
+    opacity: 0.98;
+}
+
+/* Overlay used when the drawer slide-in is active on small screens */
+.layer-overlay {
+    /* Inline styles are applied at creation for compatibility, but provide CSS fallback */
+    background: rgba(0,0,0,0.22);
+}
+
+/* Prevent body scroll while drawer is open */
+body.layer-drawer-open {
+    overflow: hidden;
+}
+
+/* Loading spinner */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(44, 140, 52, 0.3);
+    border-radius: 50%;
+    border-top-color: #2c8c34;
+    animation: spin 1s ease-in-out infinite;
+    margin-right: 10px;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Tooltips */
+.leaflet-tooltip {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    padding: 6px 10px;
+    border-radius: 4px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.2);
+}
+
+/* Market marker */
+.marker-market {
+    background: #2c8c34;
+    border-radius: 50%;
+    width: 12px;
+    height: 12px;
+    border: 2px solid white;
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}
+
+/* Danger zone marker */
+.marker-danger {
+    background: #dc3545;
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    border: 2px solid white;
+    box-shadow: 0 0 5px rgba(0,0,0,0.3);
+}
